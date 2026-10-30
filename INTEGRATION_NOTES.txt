@@ -1,0 +1,17 @@
+KVK TRAINING INTELLIGENCE — TOPIC-FIRST DROPDOWN TEST
+
+This is a separate test copy; earlier ZIPs and the original project are unchanged.
+
+Update:
+- The historical explorer no longer creates a separate dropdown for each PDF page.
+- Pages under the same report heading are combined into one expandable section.
+- The extracted rows are grouped into nested topic/subtopic accordions where headings can be inferred.
+- Source PDF page numbers remain in the source caption for verification.
+- Search continues to filter the source sections before rendering.
+
+Important:
+PDF table extraction may flatten merged cells or split a thematic table across pages. Therefore, inferred topic groupings may need review. Numeric values are carried over from extracted cells, not reconstructed or invented. Verify against the original PDFs before official use.
+
+Run:
+  pip install -r requirements.txt
+  python app.py

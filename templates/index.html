@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KVK Gayeshpur | Training Intelligence</title><link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}"></head>
+<body><header class="topbar"><div><p class="eyebrow">NADIA KRISHI VIGYAN KENDRA · GAYESHPUR</p><h1>Training Intelligence System</h1></div><span class="badge">Historical reports 2020–2024</span></header>
+<main><section class="intro"><div><h2>Training register and annual-report reference</h2><p>Browse the training tables from five supplied annual reports, then enter new programmes for the current year.</p></div><div class="actions"><button class="secondary" id="exportHistory">Export extracted text CSV</button><button class="secondary" onclick="window.print()">Print</button></div></section>
+<div class="notice"><strong>Data source:</strong> Uploaded Nadia KVK annual reports (2020–2024). This first extraction preserves table text and report-page groupings. Please verify figures against the PDF before using them as official totals; complex merged tables may need manual review.</div>
+<section class="metrics"><article><span>Reports loaded</span><strong id="reportCount">5</strong></article><article><span>Training pages extracted</span><strong id="pageCount">—</strong></article><article><span>Current-year records</span><strong id="recordCount">0</strong></article><article><span>Current-year participants</span><strong id="participantCount">0</strong></article></section>
+
+<section class="panel" id="summaryPanel">
+  <div class="register-head">
+    <div><h2>Annual training summary</h2><p>Structured totals from the consolidated ON + OFF campus tables.</p></div>
+    <label class="year-label">Summary year<select id="summaryYear"></select></label>
+  </div>
+  <div class="notice summary-notice"><strong>Reference dataset:</strong> Nadia KVK, Gayeshpur. These are not KVK Kalyani figures. Verify against the original PDF before official use.</div>
+  <div class="summary-metrics" id="summaryMetrics"></div>
+  <div class="table-wrap"><table class="training-table summary-table">
+    <thead><tr><th>Clientele group</th><th>Group-course count</th><th>Male</th><th>Female</th><th>Total participants</th><th>SC</th><th>ST</th></tr></thead>
+    <tbody id="summaryRows"><tr><td colspan="7">Loading summary…</td></tr></tbody>
+  </table></div>
+  <p class="source-caption" id="summarySource"></p>
+</section>
+
+<section class="panel"><div class="register-head"><div><h2>Historical training data</h2><p>Expand On-campus, Off-campus, or Consolidated training; the annexure contains Vocational and Sponsored training details.</p></div><label class="year-label">Report year<select id="yearSelect">{% for y in years|reverse %}<option value="{{y}}">{{y}}</option>{% endfor %}</select></label></div><div class="filters"><input id="search" type="search" placeholder="Search theme, clientele, or text…"><button id="expandAll" class="secondary">Expand all visible</button><button id="collapseAll" class="secondary">Collapse all</button></div><div id="historicalData" class="historical"></div></section>
+<section class="panel"><div class="panel-title"><h2>Current-year training details</h2><p>Browse saved courses by campus mode, clientele, and discipline.</p></div><div id="currentYearExplorer" class="historical"></div></section>
+<section class="grid"><section class="panel"><div class="panel-title"><h2>Add current-year training programme</h2><p>Use this form for new programmes only. Historical report data remains unchanged.</p></div><form id="trainingForm"><div class="form-grid">
+<label>Training date *<input required type="date" id="date"></label><label>Discipline *<select required id="discipline"><option value="">Select discipline</option><option>Agronomy</option><option>Horticulture</option><option>Soil Science</option><option>Plant Protection</option><option>Animal Science</option><option>Home Science</option><option>Extension Education</option><option>Seed Science</option></select></label>
+<label class="wide">Training title / theme *<input required id="title" placeholder="e.g. Integrated nutrient management"></label><label>Clientele *<select required id="clientele"><option value="">Select group</option><option>Farmers & farm women</option><option>Rural youth</option><option>Extension personnel</option><option>Other</option></select></label><label>Mode *<select required id="mode"><option value="">Select mode</option><option>On-campus</option><option>Off-campus</option><option>Online</option></select></label><label>Venue / village *<input required id="venue" placeholder="Village / KVK campus"></label><label>Duration (days) *<input required type="number" min="1" value="1" id="duration"></label><label>Male participants *<input required type="number" min="0" value="0" id="male"></label><label>Female participants *<input required type="number" min="0" value="0" id="female"></label><label>Total participants *<input required type="number" min="0" value="0" id="total"></label><label>SC participants<input type="number" min="0" value="0" id="sc"></label><label>ST participants<input type="number" min="0" value="0" id="st"></label></div><p class="validation" id="validation"></p><button class="primary" type="submit">Save training record</button></form></section>
+<aside class="panel"><div class="panel-title"><h2>Current-year register</h2><p>Records entered using the form</p></div><div id="currentRecords"></div></aside></section>
+</main><footer>Nadia KVK Training Intelligence · Prototype · Verify extracted data against the original annual report before official use.</footer><script src="{{ url_for('static', filename='app.js') }}"></script></body></html>

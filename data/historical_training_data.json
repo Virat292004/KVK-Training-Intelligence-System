@@ -1,0 +1,177 @@
+{
+  "metadata": {
+    "dataset": "Historical KVK training reference data",
+    "institution": "Nadia KVK, Gayeshpur",
+    "years": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "source_file": "Annual-Report-YYYY.pdf",
+    "source_section": "G) Consolidated table (ON and OFF Campus)",
+    "important_note": "Reference data for Nadia KVK; do not label as KVK Kalyani records. Missing SC/ST fields for 2020–2021 were not inferred.",
+    "validation_rule": "male + female must equal total; review rows marked check."
+  },
+  "years": {
+    "2020": {
+      "groups": [
+        {
+          "group": "Farmers & Farm Women",
+          "courses": 116,
+          "male": 2613,
+          "female": 472,
+          "total": 3085,
+          "validation": "ok"
+        },
+        {
+          "group": "Rural Youth",
+          "courses": 34,
+          "male": 675,
+          "female": 363,
+          "total": 1038,
+          "validation": "ok"
+        },
+        {
+          "group": "Extension Personnel",
+          "courses": 35,
+          "male": 1074,
+          "female": 117,
+          "total": 1191,
+          "validation": "ok"
+        }
+      ]
+    },
+    "2021": {
+      "groups": [
+        {
+          "group": "Farmers & Farm Women",
+          "courses": 82,
+          "male": 1778,
+          "female": 235,
+          "total": 2013,
+          "validation": "ok"
+        },
+        {
+          "group": "Rural Youth",
+          "courses": 22,
+          "male": 536,
+          "female": 94,
+          "total": 630,
+          "validation": "ok"
+        },
+        {
+          "group": "Extension Personnel",
+          "courses": 53,
+          "male": 1734,
+          "female": 207,
+          "total": 1941,
+          "validation": "ok"
+        }
+      ]
+    },
+    "2022": {
+      "groups": [
+        {
+          "group": "Farmers & Farm Women",
+          "courses": 81,
+          "male": 1887,
+          "female": 270,
+          "total": 2157,
+          "sc": 1063,
+          "st": 41,
+          "validation": "ok"
+        },
+        {
+          "group": "Rural Youth",
+          "courses": 50,
+          "male": 1145,
+          "female": 240,
+          "total": 1385,
+          "sc": 742,
+          "st": 33,
+          "validation": "ok"
+        },
+        {
+          "group": "Extension Personnel",
+          "courses": 49,
+          "male": 1543,
+          "female": 240,
+          "total": 1783,
+          "sc": 954,
+          "st": 25,
+          "validation": "ok"
+        }
+      ]
+    },
+    "2023": {
+      "groups": [
+        {
+          "group": "Farmers & Farm Women",
+          "courses": 84,
+          "male": 1513,
+          "female": 387,
+          "total": 1900,
+          "sc": 700,
+          "st": 36,
+          "validation": "ok"
+        },
+        {
+          "group": "Rural Youth",
+          "courses": 9,
+          "male": 195,
+          "female": 89,
+          "total": 284,
+          "sc": 157,
+          "st": 12,
+          "validation": "ok"
+        },
+        {
+          "group": "Extension Personnel",
+          "courses": 79,
+          "male": 2645,
+          "female": 438,
+          "total": 3083,
+          "sc": 1504,
+          "st": 25,
+          "validation": "ok"
+        }
+      ]
+    },
+    "2024": {
+      "groups": [
+        {
+          "group": "Farmers & Farm Women",
+          "courses": 67,
+          "male": 1495,
+          "female": 374,
+          "total": 1869,
+          "sc": 1416,
+          "st": 51,
+          "validation": "ok"
+        },
+        {
+          "group": "Rural Youth",
+          "courses": 20,
+          "male": 344,
+          "female": 322,
+          "total": 666,
+          "sc": 330,
+          "st": 33,
+          "validation": "ok"
+        },
+        {
+          "group": "Extension Personnel",
+          "courses": 31,
+          "male": 1005,
+          "female": 209,
+          "total": 1214,
+          "sc": 401,
+          "st": 27,
+          "validation": "ok"
+        }
+      ]
+    }
+  }
+}

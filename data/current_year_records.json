@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-10-16",
+    "discipline": "Horticulture",
+    "title": "Vegetable nursery management",
+    "clientele": "Farmers & farm women",
+    "mode": "On-campus",
+    "venue": "Kalyani Block",
+    "duration": 1,
+    "male": 12,
+    "female": 8,
+    "total": 20,
+    "sc": 4,
+    "st": 2,
+    "id": 1
+  },
+  {
+    "date": "2026-10-20",
+    "discipline": "Agronomy",
+    "title": "Integrated crop management in paddy",
+    "clientele": "Rural youth",
+    "mode": "Off-campus",
+    "venue": "Haringhata Block",
+    "duration": 2,
+    "male": 15,
+    "female": 10,
+    "total": 25,
+    "sc": 5,
+    "st": 3,
+    "id": 2
+  }
+]
