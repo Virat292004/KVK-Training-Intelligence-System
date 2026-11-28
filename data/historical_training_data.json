@@ -11,7 +11,7 @@
     ],
     "source_file": "Annual-Report-YYYY.pdf",
     "source_section": "G) Consolidated table (ON and OFF Campus)",
-    "important_note": "Reference data for Nadia KVK; do not label as KVK Kalyani records. Missing SC/ST fields for 2020–2021 were not inferred.",
+    "important_note": "Reference data for Nadia KVK; do not label as KVK Kalyani records. SC/ST values for all years were transcribed from the consolidated ON + OFF campus tables; verify against source PDFs before official use.",
     "validation_rule": "male + female must equal total; review rows marked check."
   },
   "years": {
@@ -20,25 +20,31 @@
         {
           "group": "Farmers & Farm Women",
           "courses": 116,
-          "male": 2613,
-          "female": 472,
-          "total": 3085,
+          "male": 1362,
+          "female": 192,
+          "total": 1554,
+          "sc": 1407,
+          "st": 124,
           "validation": "ok"
         },
         {
           "group": "Rural Youth",
           "courses": 34,
-          "male": 675,
-          "female": 363,
-          "total": 1038,
+          "male": 330,
+          "female": 159,
+          "total": 489,
+          "sc": 527,
+          "st": 22,
           "validation": "ok"
         },
         {
           "group": "Extension Personnel",
           "courses": 35,
-          "male": 1074,
-          "female": 117,
-          "total": 1191,
+          "male": 598,
+          "female": 69,
+          "total": 667,
+          "sc": 522,
+          "st": 2,
           "validation": "ok"
         }
       ]
@@ -48,25 +54,32 @@
         {
           "group": "Farmers & Farm Women",
           "courses": 82,
-          "male": 1778,
-          "female": 235,
-          "total": 2013,
+          "male": 914,
+          "female": 126,
+          "total": 1040,
+          "sc": 886,
+          "st": 87,
           "validation": "ok"
         },
         {
           "group": "Rural Youth",
           "courses": 22,
-          "male": 536,
-          "female": 94,
-          "total": 630,
+          "male": 139,
+          "female": 45,
+          "total": 184,
+          "sc": 448,
+          "st": 0,
+          "validation": "review",
           "validation": "ok"
         },
         {
           "group": "Extension Personnel",
           "courses": 53,
-          "male": 1734,
-          "female": 207,
-          "total": 1941,
+          "male": 874,
+          "female": 140,
+          "total": 1014,
+          "sc": 920,
+          "st": 7,
           "validation": "ok"
         }
       ]
@@ -163,12 +176,12 @@
         },
         {
           "group": "Extension Personnel",
-          "courses": 31,
-          "male": 1005,
-          "female": 209,
-          "total": 1214,
-          "sc": 401,
-          "st": 27,
+            "courses": 121,
+            "male": 3644,
+            "female": 734,
+              "total": 4378,
+            "sc": 1632,
+            "st": 64,
           "validation": "ok"
         }
       ]
