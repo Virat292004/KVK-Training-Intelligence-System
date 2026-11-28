@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 import os
 import re
+import certifi
 
 from docx import Document
 from docx.oxml import OxmlElement
@@ -53,7 +54,10 @@ def records_collection():
     if MongoClient is None:
         raise RuntimeError('MongoDB support is not installed. Install requirements.txt before starting the app.')
     if _mongo_client is None:
-        _mongo_client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=5000)
+        # Atlas requires TLS. Use certifi's current CA bundle explicitly so
+        # Vercel's Python runtime can validate the Atlas certificate chain.
+        _mongo_client = MongoClient(MONGODB_URI, tls=True, tlsCAFile=certifi.where(),
+                                    serverSelectionTimeoutMS=10000, connectTimeoutMS=10000)
         _mongo_client.admin.command('ping')
     database = _mongo_client[MONGODB_DB]
     collection, settings = database['current_year_records'], database['_kvk_settings']
@@ -93,6 +97,14 @@ def remove_current_record(record_id):
         if len(remaining) == len(records): return False
         write_json(RECORDS_FILE, remaining); return True
     return collection.delete_one({'id': record_id}).deleted_count == 1
+
+def storage_error_message(error):
+    message = str(error)
+    if 'SSL handshake' in message or 'TLS' in message:
+        return 'MongoDB TLS connection failed. In Atlas, confirm the cluster is Active and add 0.0.0.0/0 to Network Access for this Vercel deployment.'
+    if 'Authentication failed' in message or 'bad auth' in message.lower():
+        return 'MongoDB authentication failed. Check the database username, password, and URL-encoding in MONGODB_URI.'
+    return 'MongoDB connection failed. Check MONGODB_URI, MONGODB_DB, and Atlas Network Access.'
 
 def canonical_clientele(value):
     value = clean(value).lower()
@@ -475,7 +487,7 @@ def current_report_issues(): return jsonify(report_issues())
 @app.get('/api/current-records')
 def current_records():
     try: rows=load_current_records()
-    except Exception as error: return jsonify({'error': f'Could not connect to MongoDB: {error}'}), 503
+    except Exception as error: return jsonify({'error': storage_error_message(error)}), 503
     for row in rows: row['report_issue']=record_issue(row)
     return jsonify(rows)
 
@@ -500,14 +512,14 @@ def add_current_record():
     else: row['template_row']=int(row['template_row']); row['template_label']=valid_rows[row['template_row']]; row['title']=row['template_label']
     counts=participant_values(row); row['male']=counts[10]; row['female']=counts[11]; row['total']=counts[12]
     try: create_current_record(row)
-    except Exception as error: return jsonify({'error': f'Could not save the record to MongoDB: {error}'}), 503
+    except Exception as error: return jsonify({'error': storage_error_message(error)}), 503
     row['report_issue']=[]
     return jsonify(row),201
 
 @app.delete('/api/current-records/<int:record_id>')
 def delete_current_record(record_id):
     try: deleted=remove_current_record(record_id)
-    except Exception as error: return jsonify({'error': f'Could not delete the record from MongoDB: {error}'}), 503
+    except Exception as error: return jsonify({'error': storage_error_message(error)}), 503
     if not deleted: return jsonify({'error':'Record not found.'}),404
     return jsonify({'ok':True})
 
