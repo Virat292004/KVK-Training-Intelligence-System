@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import date
 from io import BytesIO
 import json
+import os
 import re
 
 from docx import Document
@@ -12,6 +13,10 @@ from docx.shared import RGBColor
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+try:
+    from pymongo import MongoClient, ReturnDocument
+except ImportError:
+    MongoClient = ReturnDocument = None
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__)
@@ -20,6 +25,9 @@ RECORDS_FILE = ROOT / 'data' / 'current_year_records.json'
 SUMMARY_FILE = ROOT / 'data' / 'historical_training_data.json'
 TEMPLATE_FILE = ROOT / 'template_files' / 'Training format.docx'
 CURRENT_REPORTING_YEAR = date.today().year
+MONGODB_URI = os.getenv('MONGODB_URI', '').strip()
+MONGODB_DB = os.getenv('MONGODB_DB', 'kvk_kalyani').strip() or 'kvk_kalyani'
+_mongo_client = None
 
 TABLE_INFO = {
     0: ('Farmers & farm women', 'On-campus'), 1: ('Rural youth', 'On-campus'),
@@ -36,6 +44,55 @@ def read_json(path, fallback):
 def write_json(path, data): path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
 def clean(value): return ' '.join(str(value or '').split()).strip()
 def norm(value): return ''.join(ch.lower() for ch in clean(value) if ch.isalnum())
+
+def records_collection():
+    """Return MongoDB storage when configured; local JSON remains for local demos."""
+    global _mongo_client
+    if not MONGODB_URI:
+        return None
+    if MongoClient is None:
+        raise RuntimeError('MongoDB support is not installed. Install requirements.txt before starting the app.')
+    if _mongo_client is None:
+        _mongo_client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=5000)
+        _mongo_client.admin.command('ping')
+    database = _mongo_client[MONGODB_DB]
+    collection, settings = database['current_year_records'], database['_kvk_settings']
+    # Copy the existing demonstration records only once, so a user can later
+    # delete every record without the seed data returning.
+    if not settings.find_one({'_id': 'current_records_seeded'}):
+        initial = read_json(RECORDS_FILE, [])
+        if initial: collection.insert_many(initial)
+        settings.insert_one({'_id': 'current_records_seeded'})
+        highest = max((int(row.get('id', 0)) for row in initial), default=0)
+        database['_kvk_counters'].update_one({'_id': 'current_record_id'}, {'$max': {'value': highest}}, upsert=True)
+    return collection
+
+def load_current_records():
+    collection = records_collection()
+    if collection is None:
+        return read_json(RECORDS_FILE, [])
+    return [{key: value for key, value in row.items() if key != '_id'} for row in collection.find().sort('id', 1)]
+
+def create_current_record(row):
+    collection = records_collection()
+    if collection is None:
+        records = read_json(RECORDS_FILE, [])
+        row['id'] = max([x.get('id', 0) for x in records] + [0]) + 1
+        records.append(row); write_json(RECORDS_FILE, records)
+        return row
+    database = _mongo_client[MONGODB_DB]
+    counter = database['_kvk_counters'].find_one_and_update(
+        {'_id': 'current_record_id'}, {'$inc': {'value': 1}}, upsert=True, return_document=ReturnDocument.AFTER)
+    row['id'] = counter['value']; collection.insert_one(dict(row)); return row
+
+def remove_current_record(record_id):
+    collection = records_collection()
+    if collection is None:
+        records = read_json(RECORDS_FILE, [])
+        remaining = [row for row in records if row.get('id') != record_id]
+        if len(remaining) == len(records): return False
+        write_json(RECORDS_FILE, remaining); return True
+    return collection.delete_one({'id': record_id}).deleted_count == 1
 
 def canonical_clientele(value):
     value = clean(value).lower()
@@ -150,7 +207,7 @@ def record_issue(record):
     return missing
 
 def report_issues(records=None):
-    records = records if records is not None else read_json(RECORDS_FILE, [])
+    records = records if records is not None else load_current_records()
     return [{'id': r.get('id'), 'title': r.get('title', 'Untitled'), 'missing': record_issue(r)} for r in records if record_issue(r)]
 
 def report_label_for(record, table_id):
@@ -417,7 +474,8 @@ def historical_template(year):
 def current_report_issues(): return jsonify(report_issues())
 @app.get('/api/current-records')
 def current_records():
-    rows=read_json(RECORDS_FILE,[])
+    try: rows=load_current_records()
+    except Exception as error: return jsonify({'error': f'Could not connect to MongoDB: {error}'}), 503
     for row in rows: row['report_issue']=record_issue(row)
     return jsonify(rows)
 
@@ -441,21 +499,24 @@ def add_current_record():
     if row.get('is_custom_programme'): row['template_row']=int(row['template_row']); row['template_label']=valid_rows[row['template_row']]; row['title']=clean(row['specified_programme'])
     else: row['template_row']=int(row['template_row']); row['template_label']=valid_rows[row['template_row']]; row['title']=row['template_label']
     counts=participant_values(row); row['male']=counts[10]; row['female']=counts[11]; row['total']=counts[12]
-    records=read_json(RECORDS_FILE,[]); row['id']=max([x.get('id',0) for x in records]+[0])+1; records.append(row); write_json(RECORDS_FILE,records); row['report_issue']=[]
+    try: create_current_record(row)
+    except Exception as error: return jsonify({'error': f'Could not save the record to MongoDB: {error}'}), 503
+    row['report_issue']=[]
     return jsonify(row),201
 
 @app.delete('/api/current-records/<int:record_id>')
 def delete_current_record(record_id):
-    records=read_json(RECORDS_FILE,[]); remaining=[r for r in records if r.get('id')!=record_id]
-    if len(remaining)==len(records): return jsonify({'error':'Record not found.'}),404
-    write_json(RECORDS_FILE,remaining); return jsonify({'ok':True})
+    try: deleted=remove_current_record(record_id)
+    except Exception as error: return jsonify({'error': f'Could not delete the record from MongoDB: {error}'}), 503
+    if not deleted: return jsonify({'error':'Record not found.'}),404
+    return jsonify({'ok':True})
 
 @app.get('/download/current-report.xlsx')
 def download_current_excel():
-    return send_file(make_excel_report(read_json(RECORDS_FILE,[]),f'KVK Kalyani Training Report {CURRENT_REPORTING_YEAR}'),as_attachment=True,download_name=f'KVK-Kalyani-Training-Report-{CURRENT_REPORTING_YEAR}.xlsx',mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    return send_file(make_excel_report(load_current_records(),f'KVK Kalyani Training Report {CURRENT_REPORTING_YEAR}'),as_attachment=True,download_name=f'KVK-Kalyani-Training-Report-{CURRENT_REPORTING_YEAR}.xlsx',mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 @app.get('/download/current-report.docx')
 def download_current_word():
-    return send_file(fill_docx_report(read_json(RECORDS_FILE,[]),f'KVK Kalyani Training Report {CURRENT_REPORTING_YEAR}'),as_attachment=True,download_name=f'KVK-Kalyani-Training-Report-{CURRENT_REPORTING_YEAR}.docx',mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+    return send_file(fill_docx_report(load_current_records(),f'KVK Kalyani Training Report {CURRENT_REPORTING_YEAR}'),as_attachment=True,download_name=f'KVK-Kalyani-Training-Report-{CURRENT_REPORTING_YEAR}.docx',mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
 @app.get('/reports/<int:year>/download')
 def download_annual_report(year):
     file=ROOT/'reports'/f'Annual-Report-{year}.pdf'
